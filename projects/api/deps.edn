@@ -1,0 +1,17 @@
+;; The deployable API. Lists the bricks that go into the uberjar (`bb uberjar`).
+{:deps    {org.clojure/clojure {:mvn/version "1.12.6"}
+
+           poly/auth           {:local/root "../../components/auth"}
+           poly/config         {:local/root "../../components/config"}
+           poly/database       {:local/root "../../components/database"}
+           poly/email          {:local/root "../../components/email"}
+           poly/note           {:local/root "../../components/note"}
+           poly/openapi        {:local/root "../../components/openapi"}
+           poly/user           {:local/root "../../components/user"}
+           poly/web            {:local/root "../../components/web"}
+
+           poly/rest-api       {:local/root "../../bases/rest-api"}}
+
+ ;; Test-only bricks: on the classpath when `poly test` runs this project's tests.
+ :aliases {:test {:extra-paths []
+                  :extra-deps  {poly/test-support {:local/root "../../components/test-support"}}}}}

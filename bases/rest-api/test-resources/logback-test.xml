@@ -1,0 +1,14 @@
+<!-- Quiet logs in tests: warnings and errors only, without stack traces. -->
+<configuration>
+  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%-5level %logger{24} - %msg%n%nopex</pattern>
+    </encoder>
+  </appender>
+  <root level="WARN">
+    <appender-ref ref="STDOUT"/>
+  </root>
+  <!-- Expected errors (e.g. tests of the 500 handler) are logged here; silence them. -->
+  <logger name="com.example.web.errors" level="OFF"/>
+  <logger name="com.example.web.coercion" level="OFF"/>
+</configuration>

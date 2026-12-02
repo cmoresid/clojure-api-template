@@ -1,0 +1,34 @@
+;; Linting is enforced with zero warnings: `bb lint` (CI, pre-commit).
+;; Library configs imported by `bb lint:init` live next to this file.
+{:output  {:exclude-files ["\\.clj-kondo/"]}
+ :lint-as {com.example.database.interface/with-transaction clojure.core/let}
+ :linters {:aliased-namespace-symbol              {:level :warning}
+           :consistent-alias                      {:level   :warning
+                                                   :aliases {clojure.string     str
+                                                             clojure.java.io    io
+                                                             honey.sql          sql
+                                                             integrant.core     ig
+                                                             io.pedestal.log    log
+                                                             malli.core         m
+                                                             malli.error        me
+                                                             malli.json-schema  json-schema
+                                                             malli.transform    mt
+                                                             malli.util         mu
+                                                             next.jdbc          jdbc}}
+           :docstring-leading-trailing-whitespace {:level :warning}
+           :equals-false                          {:level :warning}
+           :equals-true                           {:level :warning}
+           :keyword-binding                       {:level :warning}
+           :main-without-gen-class                {:level :warning}
+           :minus-one                             {:level :warning}
+           :plus-one                              {:level :warning}
+           :reduce-without-init                   {:level :warning}
+           :redundant-fn-wrapper                  {:level :warning}
+           :redundant-str-call                    {:level :warning}
+           :refer-all                             {:level :error}
+           :shadowed-var                          {:level   :warning
+                                                   ;; Common, readable local names.
+                                                   :exclude [binding bytes hash identity keys max min name type]}
+           :single-key-in                         {:level :warning}
+           :unsorted-required-namespaces          {:level :warning}
+           :used-underscored-binding              {:level :warning}}}

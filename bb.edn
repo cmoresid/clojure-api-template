@@ -1,0 +1,63 @@
+{:min-bb-version "1.13.219"
+ :tasks
+ {:requires           ([babashka.fs :as fs]
+                       [clojure.string :as str])
+
+  dev {:doc  "Start an nREPL (writes .nrepl-port). In the REPL: (go), (reset), (halt)"
+       :task (clojure "-M:dev:test:nrepl")}
+
+  run {:doc              "Start the API (dev profile) on http://localhost:8080"
+       :override-builtin true
+       :task             (clojure "-M:dev -m com.example.rest-api.main")}
+
+  db:up               {:doc  "Start Postgres in Docker (localhost:5433, databases app_dev and app_test)"
+                       :task (shell "docker compose up -d --wait")}
+
+  db:down             {:doc  "Stop Postgres (data is kept in a volume)"
+                       :task (shell "docker compose down")}
+
+  db:migrate          {:doc  "Apply pending migrations to the dev database (the app also does this on start)"
+                       :task (clojure "-M:dev -e" "(com.example.database.interface/migrate! (com.example.database.interface/create-datasource {:jdbc-url (get-in (com.example.rest-api.system/config :dev) [:app/db :jdbc-url])}))")}
+
+  db:create-migration {:doc  "Create up/down migration files: bb db:create-migration add-things"
+                       :task (let [migration-name (or (first *command-line-args*)
+                                                      (throw (ex-info "Usage: bb db:create-migration <name>" {})))]
+                               (clojure "-M:dev -e" (str "(com.example.database.interface/create-migration! \"" migration-name "\")")))}
+
+  test                {:doc  "Run every test (needs Postgres: bb db:up)"
+                       :task (apply clojure "-M:poly test :all" *command-line-args*)}
+
+  fmt {:doc  "Format all Clojure files"
+       :task (clojure "-M:cljfmt fix components bases development projects scripts build.clj bb.edn deps.edn workspace.edn")}
+
+  fmt-check           {:doc  "Fail if any file isn't formatted"
+                       :task (clojure "-M:cljfmt check components bases development projects scripts build.clj bb.edn deps.edn workspace.edn")}
+
+  lint                {:doc  "Lint with clj-kondo; fails on any warning"
+                       :task (clojure "-M:clj-kondo --fail-level warning --lint components bases development scripts build.clj")}
+
+  lint:init           {:doc  "Import clj-kondo configs from dependencies (after adding a library)"
+                       :task (let [classpath (str/trim (:out (shell {:out :string} "clojure -Spath -M:dev:test")))]
+                               (clojure "-M:clj-kondo --skip-lint --copy-configs --dependencies --lint" classpath))}
+
+  poly:check          {:doc  "Check Polylith rules (bricks only use each other's interfaces)"
+                       :task (clojure "-M:poly check")}
+
+  poly:info           {:doc  "Show the workspace: bricks, projects and what changed"
+                       :task (clojure "-M:poly info")}
+
+  check               {:doc     "Everything CI runs: fmt-check, lint, poly:check and test"
+                       :depends [fmt-check lint poly:check test]}
+
+  outdated            {:doc  "List outdated dependencies"
+                       :task (clojure "-M:outdated --skip=github-action")}
+
+  uberjar             {:doc              "Build projects/api/target/api.jar"
+                       :override-builtin true
+                       :task             (clojure "-T:build uberjar")}
+
+  rename              {:doc  "Start a new project from the template: bb rename com.acme.thing"
+                       :task (apply shell "bb scripts/rename.clj" *command-line-args*)}
+
+  hooks:install       {:doc  "Run fmt-check and lint before every commit"
+                       :task (shell "git config core.hooksPath .githooks")}}}

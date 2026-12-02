@@ -1,0 +1,7 @@
+{:paths ["src" "resources"]
+ :deps  {ch.qos.logback/logback-classic {:mvn/version "1.6.8"}
+         integrant/integrant            {:mvn/version "1.0.1"}
+         io.pedestal/pedestal.service   {:mvn/version "0.8.3"}
+         metosin/malli                  {:mvn/version "0.20.3"}}
+ :aliases {:test {:extra-paths ["test" "test-resources"]
+                  :extra-deps  {io.swagger.parser.v3/swagger-parser {:mvn/version "2.1.49"}}}}}

@@ -1,0 +1,10 @@
+.cpcache/
+.nrepl-port
+.lsp/.cache/
+.clj-kondo/.cache/
+.calva/
+.idea/
+*.iml
+.DS_Store
+target/
+.env

@@ -1,0 +1,52 @@
+;; Root deps.edn: the Polylith "development" project. It puts every brick on one
+;; classpath for the REPL, the linter and the tools. Production dependencies are in
+;; projects/api/deps.edn; each brick lists its own libraries in its deps.edn.
+{:aliases
+ {:dev       {:extra-paths ["development/src"]
+              :extra-deps  {org.clojure/clojure {:mvn/version "1.12.6"}
+
+                            poly/auth           {:local/root "components/auth"}
+                            poly/config         {:local/root "components/config"}
+                            poly/database       {:local/root "components/database"}
+                            poly/email          {:local/root "components/email"}
+                            poly/note           {:local/root "components/note"}
+                            poly/openapi        {:local/root "components/openapi"}
+                            poly/test-support   {:local/root "components/test-support"}
+                            poly/user           {:local/root "components/user"}
+                            poly/web            {:local/root "components/web"}
+
+                            poly/rest-api       {:local/root "bases/rest-api"}
+
+                            integrant/repl      {:mvn/version "0.5.1"}}}
+
+  :test      {:extra-paths ["components/auth/test"
+                            "components/config/test"
+                            "components/database/test"
+                            "components/email/test"
+                            "components/note/test"
+                            "components/openapi/test"
+                            "components/test-support/test"
+                            "components/user/test"
+                            "components/web/test"
+                            "bases/rest-api/test"
+                            "bases/rest-api/test-resources"]
+              :extra-deps  {io.swagger.parser.v3/swagger-parser {:mvn/version "2.1.49"}}}
+
+  :nrepl     {:extra-deps {nrepl/nrepl {:mvn/version "1.8.0"}}
+              :main-opts  ["-m" "nrepl.cmdline"]}
+
+  :poly      {:extra-deps {polylith/clj-poly {:mvn/version "0.3.33"}}
+              :main-opts  ["-m" "polylith.clj.core.poly-cli.core"]}
+
+  :cljfmt    {:replace-deps {dev.weavejester/cljfmt {:mvn/version "0.16.6"}}
+              :main-opts    ["-m" "cljfmt.main"]}
+
+  :clj-kondo {:replace-deps {clj-kondo/clj-kondo {:mvn/version "2026.10.20"}}
+              :main-opts    ["-m" "clj-kondo.main"]}
+
+  :outdated  {:replace-deps {com.github.liquidz/antq {:mvn/version "2.11.1276"}}
+              :main-opts    ["-m" "antq.core"]}
+
+  :build     {:deps       {io.github.clojure/tools.build {:git/tag "v0.10.14"
+                                                          :git/sha "9d08b2a"}}
+              :ns-default build}}}

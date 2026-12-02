@@ -1,0 +1,4 @@
+{:paths ["src"]
+ :deps  {io.pedestal/pedestal.log {:mvn/version "0.8.3"}}
+ :aliases {:test {:extra-paths ["test"]
+                  :extra-deps  {}}}}

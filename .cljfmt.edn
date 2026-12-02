@@ -1,0 +1,11 @@
+;; Formatting is enforced: `bb fmt` fixes, `bb fmt-check` (CI, pre-commit) fails on drift.
+;; Maps and let-style bindings are aligned in columns, unless that would need a
+;; gap of more than 16 spaces (e.g. after a destructuring binding).
+{:sort-ns-references?                   true
+ :align-map-columns?                    true
+ :align-form-columns?                   true
+ :max-column-alignment-gap              16
+ :remove-multiple-non-indenting-spaces? true
+ :normalize-newlines-at-file-end?       true
+ :function-arguments-indentation        :community
+ :extra-indents                         {database/with-transaction [[:block 1]]}}

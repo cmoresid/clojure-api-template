@@ -1,0 +1,74 @@
+;; Application config (aero: https://github.com/juxt/aero).
+;; Profiles: :dev, :test, :prod, picked by the APP_ENV environment variable.
+;; Production values come from environment variables only; startup fails with a
+;; clear message if a required one is missing (see com.example.rest-api.system).
+;;
+;; :system is an Integrant system map. Each key is a component; #ig/ref wires
+;; them together. The components are defined in com.example.rest-api.system.
+{:system
+ {:app/clock       {}
+
+  :app/db          {:jdbc-url          #profile {:dev  #or [#env DATABASE_URL "jdbc:postgresql://localhost:5432/app_dev?user=claude"]
+                                                 :test #or [#env TEST_DATABASE_URL "jdbc:postgresql://localhost:5432/app_test?user=claude"]
+                                                 :prod #env DATABASE_URL}
+                    :maximum-pool-size #long #or [#env DB_POOL_SIZE 10]}
+
+  :app/migrations  {:db                #ig/ref :app/db
+                    :migrate-on-start? #boolean #or [#env MIGRATE_ON_START true]}
+
+  ;; Replace the :log sender with a real provider before relying on emails in
+  ;; production (see com.example.email.interface).
+  :app/email       {:type        #profile {:dev :log :test :memory :prod :log}
+                    :from        #or [#env EMAIL_FROM "Example <no-reply@example.com>"]
+                    :log-bodies? #profile {:dev true :default false}
+                    :async?      #profile {:test false :default true}}
+
+  :app/auth-config {;; The web app; links in emails point here.
+                    :app-url  #profile {:dev  "http://localhost:5173"
+                                        :test "https://app.example.com"
+                                        :prod #env APP_URL}
+                    :session  {:idle-timeout-days      14
+                               :absolute-timeout-days  30
+                               :touch-interval-minutes 60}
+                    ;; NIST SP 800-63B-4: at least 15 characters when the password is
+                    ;; the only factor.
+                    :password {:min-length 15
+                               :max-length 128}
+                    ;; argon2id cost. Above OWASP's minimum (19 MiB, t=2); tests use
+                    ;; cheap settings to stay fast.
+                    :argon2   #profile {:test    {:memory 1024 :iterations 1 :parallelism 1}
+                                        :default {:memory 65536 :iterations 2 :parallelism 1}}
+                    :throttle {:max-attempts   10
+                               :window-minutes 15}
+                    ;; __Host- cookies must be Secure and Path=/, and can't set a Domain.
+                    ;; Browsers treat http://localhost as secure, so this works locally too.
+                    :cookie   {:name    "__Host-session"
+                               :secure? true}}
+
+  :app/http-config {;; Where this API is served (used for the docs and CSRF checks).
+                    :public-url      #profile {:dev  #or [#env PUBLIC_URL "http://localhost:8080"]
+                                               :test "http://localhost:8080"
+                                               :prod #env PUBLIC_URL}
+                    ;; Extra origins allowed to call the API from a browser (comma-separated).
+                    ;; The app-url is always allowed.
+                    :allowed-origins #or [#env ALLOWED_ORIGINS ""]
+                    ;; Only behind a single trusted reverse proxy that sets X-Forwarded-For.
+                    :trust-proxy?    #boolean #or [#env TRUST_PROXY false]
+                    :docs-enabled?   #boolean #or [#env DOCS_ENABLED true]
+                    :max-body-bytes  1048576}
+
+  :app/cleanup     {:db               #ig/ref :app/db
+                    :clock            #ig/ref :app/clock
+                    :auth-config      #ig/ref :app/auth-config
+                    :interval-minutes 60}
+
+  :app/connector   {:host        #profile {:prod "0.0.0.0" :default "localhost"}
+                    :port        #long #or [#env PORT 8080]
+                    :migrations  #ig/ref :app/migrations
+                    :db          #ig/ref :app/db
+                    :clock       #ig/ref :app/clock
+                    :email       #ig/ref :app/email
+                    :auth-config #ig/ref :app/auth-config
+                    :http-config #ig/ref :app/http-config}
+
+  :app/server      {:connector #ig/ref :app/connector}}}

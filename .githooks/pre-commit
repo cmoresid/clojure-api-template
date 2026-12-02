@@ -1,0 +1,5 @@
+#!/bin/sh
+# Installed by `bb hooks:install`. Fast checks only; CI runs the full `bb check`.
+set -e
+bb fmt-check
+bb lint
